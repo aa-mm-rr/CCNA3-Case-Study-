@@ -1,5 +1,6 @@
 # CCNA3-Case-Study
-CCNA3  Case Study 1,2   Cisco + HP  interoperability, Ansible
+CCNA3  Case Study 1
+
 This report documents the configuration and testing of the network described in the case study. 
 The network comprises four switches: two distribution switches (DS1 – Cisco 3560, DS2 – HP 
 Procurve 3500) and two access switches (AS1 – Cisco 2960, AS2 – HP 2610). All requirements 
