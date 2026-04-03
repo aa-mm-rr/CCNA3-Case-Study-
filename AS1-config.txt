@@ -1,0 +1,116 @@
+hostname AS1-Pod10
+vlan 101
+ name Staff
+vlan 102
+ name VOIP
+vlan 103
+ name Students
+vlan 104
+ name Servers
+vlan 105
+ name MGT
+interface Port-channel3
+ switchport mode trunk
+ switchport trunk allowed vlan 101-105
+ switchport trunk native vlan 101
+ no shutdown
+interface range FastEthernet0/19-20
+ description Link to DS1
+ switchport mode trunk
+ switchport trunk allowed vlan 101-105
+ channel-group 3 mode passive
+ no shutdown
+interface range FastEthernet0/1-5
+ switchport mode access
+ switchport access vlan 101
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/6-10
+ switchport mode access
+ switchport access vlan 102
+ switchport voice vlan 102
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/11-15
+ switchport mode access
+ switchport access vlan 103
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/16-18
+ switchport mode access
+ switchport access vlan 104
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface range FastEthernet0/21-24
+ switchport mode access
+ switchport access vlan 105
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+ip dhcp snooping
+ip dhcp snooping vlan 101-105
+interface port-channel 3
+ ip dhcp snooping trust
+errdisable recovery cause psecure-violation
+errdisable recovery interval 1200
+spanning-tree mode mst
+spanning-tree mst configuration
+ name Pod10
+ revision 1
+ instance 1 vlan 101,102
+ instance 2 vlan 103,104,105
+interface range FastEthernet0/19-20
+ udld port
+interface port-channel 3
+ udld port
+ntp server 10.94.1.4 prefer
+ntp server 10.95.4.254
+clock timezone EET 2
+clock summer-time EEST recurring last Sun Mar 3:00 last Sun Oct 4:00 60
+logging buffered 64000 debugging
+logging host 10.95.104.13
+logging trap debugging
+service timestamps log datetime msec
+service timestamps debug datetime msec
+username cisco secret ciscoeigrp
+ip domain-name metropolia.fi
+crypto key generate rsa modulus 2048
+ip ssh version 2
+aaa new-model
+aaa authentication login default local
+aaa authentication login RADIUS group radius local
+radius-server host 10.95.104.13 key Metropolia123
+ip access-list standard MGMT-ONLY
+ permit 10.95.104.0 0.0.0.255
+ permit 10.95.105.0 0.0.0.255
+ deny any
+line vty 0 15
+ transport input ssh
+ login authentication RADIUS
+ access-class MGMT-ONLY in
+no ip http server
+no ip http secure-server
