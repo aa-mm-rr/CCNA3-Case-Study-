@@ -1,0 +1,150 @@
+; J8697A Configuration Editor; Created on release #K.16.02.0022m
+hostname "DS2-Pod10"
+trunk 11,12 trk2 lacp
+trunk 14,16 trk1 lacp
+logging 10.95.104.13
+logging facility local0
+logging severity debug
+timesync ntp
+ntp server 10.94.1.4
+ntp server 10.95.4.254
+clock timezone 120 EET
+clock summer-time EEST recurring last Sun Mar 03:00 last Sun Oct 04:00 60
+no telnet-server
+no web-management
+ip routing
+ip access-list standard "MGMT"
+     10 permit 10.95.104.0 0.0.0.255
+     20 permit 10.95.105.0 0.0.0.255
+     30 deny any
+   exit
+ip authorized-managers 10.95.104.0 255.255.255.0 access manager
+ip authorized-managers 10.95.105.0 255.255.255.0 access manager
+radius-server host 10.95.104.13 key "Metropolia123"
+aaa authentication ssh login radius local
+aaa authentication ssh enable radius local
+password operator ciscoeigrp
+ip ssh
+ip ssh version 2
+crypto key generate ssh
+vlan 1
+   name "DEFAULT_VLAN"
+   no untagged 1-24
+   untagged 2-10,13,15,17-28
+   ip address dhcp-bootp
+   exit
+vlan 101
+   name "Staff"
+   tagged Trk1-Trk2
+   ip address 10.95.101.3 255.255.255.0
+   ip helper-address 10.95.104.13
+   ip ospf area 10
+   vrrp vrid 101
+      virtual-ip-address 10.95.101.1
+      priority 100
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 102
+   name "VOIP"
+   tagged Trk1-Trk2
+   ip address 10.95.102.3 255.255.255.0
+   ip helper-address 10.95.104.13
+   ip ospf area 10
+   vrrp vrid 102
+      virtual-ip-address 10.95.102.1
+      priority 100
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 103
+   name "Students"
+   tagged Trk1-Trk2
+   ip address 10.95.103.3 255.255.255.0
+   ip helper-address 10.95.104.13
+   ip ospf area 10
+   vrrp vrid 103
+      virtual-ip-address 10.95.103.1
+      priority 120
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 104
+   name "Servers"
+   tagged Trk1-Trk2
+   ip address 10.95.104.3 255.255.255.0
+   ip ospf area 10
+   vrrp vrid 104
+      virtual-ip-address 10.95.104.1
+      priority 120
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 105
+   name "MGT"
+   tagged Trk1-Trk2
+   ip address 10.95.105.3 255.255.255.0
+   ip ospf area 10
+   vrrp vrid 105
+      virtual-ip-address 10.95.105.1
+      priority 120
+      advertise-interval 1
+      enable
+      exit
+   exit
+vlan 50
+   name "To_Lab"
+   untagged 1
+   ip address 10.95.1.20 255.255.255.0
+   ip ospf area 0
+   exit
+router ospf
+   enable
+   exit
+spanning-tree
+spanning-tree config-name "Pod10"
+spanning-tree config-revision 1
+spanning-tree instance 1 vlan 101 102
+spanning-tree instance 2 vlan 103 104 105
+spanning-tree priority 0 instance 2
+spanning-tree priority 4096 instance 1
+interface trk1
+   name "Link to AS2"
+   tagged vlan 101,102,103,104,105
+   exit
+interface trk2
+   name "Link to DS1"
+   tagged vlan 101,102,103,104,105
+   exit
+interface 11
+   name "Member of trk2 to DS1"
+   link-keepalive
+   exit
+interface 12
+   name "Member of trk2 to DS1"
+   link-keepalive
+   exit
+interface 14
+   name "Member of trk1 to AS2"
+   link-keepalive
+   exit
+interface 16
+   name "Member of trk1 to AS2"
+   link-keepalive
+   exit
+interface 1
+   description "Link to Lab Network"
+   spanning-tree disable
+   exit
+dhcp-snooping
+dhcp-snooping vlan 101-105
+interface trk1
+   dhcp-snooping trust
+interface trk2
+   dhcp-snooping trust
+interface 1
+   dhcp-snooping trust
